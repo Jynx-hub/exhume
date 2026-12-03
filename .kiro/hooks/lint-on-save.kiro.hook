@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Lint on save",
+  "description": "Runs ESLint on a TypeScript file whenever it is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/*.ts", "**/*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A TypeScript file was just saved. Run `npx eslint <saved file>` on only that file. If ESLint is not installed or configured yet, say so in one line and stop. Report any errors briefly and fix only the ones in the saved file. Do not touch other files."
+  }
+}

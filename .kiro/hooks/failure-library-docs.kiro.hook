@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Failure library docs reminder",
+  "description": "Reminds you to update the failure library docs when code in lib/library changes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["lib/library/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Code in lib/library/ changed. Check whether the failure library docs (entry schema, indexes by statute, class and claim shape, read/write behavior) still match the code. If they are out of date, list what needs updating and offer to update them. If no docs exist yet, remind the user to create them. Do not edit README.md."
+  }
+}
