@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0004",
+  "sample": true,
+  "title": "Database Indexing System Already Known in Prior Art",
+  "status": "abandoned",
+  "statusDate": "2020-11-08",
+  "filingDate": "2018-03-22",
+  "grantDate": null,
+  "class": "G06F",
+  "abstract": "A system for indexing database records using B-tree structures to enable fast retrieval of stored information.",
+  "claims": [
+    "1. A database system comprising: a storage device; an indexing module configured to create a B-tree index; and a query processor.",
+    "2. The system of claim 1, wherein the B-tree index is balanced.",
+    "3. The system of claim 1, wherein the query processor performs range queries."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2019-07-14",
+        "statute": "§102",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 102 as anticipated by Smith et al. (US 6,000,000), which discloses a database system with B-tree indexing and range query support."
+      }
+    ]
+  }
+}

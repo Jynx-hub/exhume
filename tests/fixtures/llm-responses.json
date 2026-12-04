@@ -1,0 +1,267 @@
+{
+  "autopsy-SAMPLE-0001": {
+    "patentNumber": "SAMPLE-0001",
+    "summary": "This patent lapsed because the owner stopped paying maintenance fees. While it was alive, it also faced a §101 rejection for claiming an abstract business method run on a generic computer — a classic software patent trap. The examiner found no inventive concept beyond the idea itself.",
+    "statutory": [
+      {
+        "section": "§101",
+        "finding": "found",
+        "explanation": "The examiner rejected the claims because they describe the idea of managing customer data without adding any technical invention. Courts have ruled that wrapping an abstract idea in a computer does not make it patentable.",
+        "detail": "35 U.S.C. § 101 rejection dated 2017-06-01. Claims 1-3 directed to abstract idea (managing customer relationships) implemented on generic computer with no inventive concept per Alice/Mayo framework."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "abstract-idea-plus-generic-computer",
+        "description": "Claim recites abstract idea (managing customer data) with only generic components (network interface, database, processor). No concrete technical improvement is claimed.",
+        "claimText": "1. A method for managing customer data comprising: receiving customer information via a network interface; storing the information in a database; and generating a report."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2017-06-01",
+        "statute": "§101",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 101 as directed to an abstract idea (managing customer relationships) implemented on a generic computer with no inventive concept."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0002": {
+    "patentNumber": "SAMPLE-0002",
+    "summary": "This application was abandoned after the examiner rejected it for indefiniteness under §112. The claims used vague terms like 'substantially optimal' and 'smart algorithm' without defining what those mean, making it impossible to determine the scope of the patent.",
+    "statutory": [
+      {
+        "section": "§112",
+        "finding": "found",
+        "explanation": "A patent claim must be clear enough that someone skilled in the field can tell exactly what is and is not covered. Using fuzzy words like 'substantially optimal' or 'smart algorithm' fails this test — nobody can know where the patent ends.",
+        "detail": "35 U.S.C. § 112(b) rejection dated 2018-09-10. Terms 'substantially optimal' and 'smart algorithm' are indefinite and lack antecedent basis."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 2,
+        "shape": "substantially-qualifier-without-definition",
+        "description": "Claim uses 'substantially optimal' as a qualifier without defining a measurable standard, rendering the claim scope uncertain.",
+        "claimText": "2. The device of claim 1, wherein the adaptive adjustment is performed in a substantially optimal manner."
+      },
+      {
+        "claimNumber": 3,
+        "shape": "undefined-functional-label",
+        "description": "Claim refers to a 'smart algorithm' without defining what makes an algorithm 'smart' or providing structural support in the specification.",
+        "claimText": "3. The device of claim 1, wherein the controller uses a smart algorithm."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2018-09-10",
+        "statute": "§112",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 112(b) as indefinite. The terms 'substantially optimal' and 'smart algorithm' lack clear definition and antecedent basis."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0003": {
+    "patentNumber": "SAMPLE-0003",
+    "summary": "This patent expired because its 20-year term ran out. It was filed in 2004 and expired in 2024. There is no prosecution record showing any statutory rejection — the patent simply ran its course and the owner chose not to continue paying maintenance fees or the term ended naturally.",
+    "statutory": [],
+    "weakClaimShapes": [],
+    "examinerObjections": [],
+    "prosecutionRecordAvailable": false,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0004": {
+    "patentNumber": "SAMPLE-0004",
+    "summary": "This application was abandoned after the examiner found that every element of the claims already existed in an earlier patent. The idea of using B-tree indexing in a database was well-known technology long before this application was filed.",
+    "statutory": [
+      {
+        "section": "§102",
+        "finding": "found",
+        "explanation": "A patent cannot cover something that already exists in a single prior publication or patent. Here, every element of the claims appeared in one earlier patent, so the invention lacked novelty.",
+        "detail": "35 U.S.C. § 102 rejection dated 2019-07-14. Claims anticipated by Smith et al. (US 6,000,000), which discloses B-tree indexing with range query support."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "known-structure-without-differentiating-features",
+        "description": "Claim assembles well-known components (B-tree index, query processor) without adding any novel element that distinguishes from prior art.",
+        "claimText": "1. A database system comprising: a storage device; an indexing module configured to create a B-tree index; and a query processor."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2019-07-14",
+        "statute": "§102",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 102 as anticipated by Smith et al. (US 6,000,000), which discloses a database system with B-tree indexing and range query support."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0005": {
+    "patentNumber": "SAMPLE-0005",
+    "summary": "This application was abandoned after the examiner found that combining two existing ideas — packet forwarding from one patent and LRU caching from another — was an obvious step that any skilled engineer would naturally try. The combination produced no unexpected results.",
+    "statutory": [
+      {
+        "section": "§103",
+        "finding": "found",
+        "explanation": "Even if no single prior patent shows every element, combining well-known techniques in a predictable way is still not patentable. Adding a standard LRU cache to a router was an obvious engineering choice, not an invention.",
+        "detail": "35 U.S.C. § 103 rejection dated 2021-01-20. Claims obvious over Johnson (US 7,500,000) in view of Lee (US 7,600,000). Combination of packet forwarding with LRU caching is a standard engineering practice."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "obvious-combination-of-known-elements",
+        "description": "Claim combines packet forwarding and LRU caching — two well-known, separately disclosed techniques — without claiming any unexpected synergy or improvement beyond the expected result.",
+        "claimText": "1. A network router comprising: a packet forwarding engine; a routing table; and a cache for storing frequently used routing entries."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2021-01-20",
+        "statute": "§103",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 103 as obvious over Johnson (US 7,500,000) in view of Lee (US 7,600,000). Johnson discloses packet forwarding with routing tables, and Lee teaches using LRU caches to speed up data lookups."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0006": {
+    "patentNumber": "SAMPLE-0006",
+    "summary": "This patent lapsed when maintenance fees went unpaid. It had also survived a §101 rejection, though the rejection was well-founded: the claims describe standard e-commerce features on a mobile phone with no technical advance over conventional implementations.",
+    "statutory": [
+      {
+        "section": "§101",
+        "finding": "found",
+        "explanation": "Conducting commercial transactions is an abstract idea. Building a shopping app on a mobile phone using standard components does not add an inventive concept that transforms the idea into a patent-eligible invention.",
+        "detail": "35 U.S.C. § 101 rejection dated 2016-08-30. Claims directed to abstract idea of conducting commercial transactions implemented with conventional mobile app components."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "abstract-idea-plus-generic-computer",
+        "description": "Claim recites the abstract idea of e-commerce (browsing, cart, payment) using entirely generic mobile app components with no technical differentiation.",
+        "claimText": "1. A mobile application for e-commerce comprising: a user interface for browsing products; a shopping cart module; and a payment processing interface."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2016-08-30",
+        "statute": "§101",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 101 as directed to the abstract idea of conducting commercial transactions, with no more than conventional mobile app components."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0007": {
+    "patentNumber": "SAMPLE-0007",
+    "summary": "This patent expired when its 20-year term ended. No prosecution rejections appear in the record. The patent was granted and ran to natural expiry without being challenged.",
+    "statutory": [],
+    "weakClaimShapes": [],
+    "examinerObjections": [],
+    "prosecutionRecordAvailable": false,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0008": {
+    "patentNumber": "SAMPLE-0008",
+    "summary": "This application was abandoned after the examiner rejected it for indefiniteness. The claim phrase 'in an efficient manner' does not give a person skilled in the field any way to determine what counts as efficient, making the scope of the claim impossible to determine.",
+    "statutory": [
+      {
+        "section": "§112",
+        "finding": "found",
+        "explanation": "Claims must clearly define what is and is not covered. Saying something is done 'in an efficient manner' tells nobody exactly what the patent covers, because efficiency is subjective and varies by context.",
+        "detail": "35 U.S.C. § 112(b) rejection dated 2020-10-05. The phrase 'in an efficient manner' is subjective and fails to inform the scope of the invention with reasonable certainty."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 2,
+        "shape": "result-oriented-functional-language",
+        "description": "Claim defines a step by its desired result ('efficient manner') rather than by any structural or functional limitation, leaving the scope entirely open.",
+        "claimText": "2. The system of claim 1, wherein the resource allocator dynamically allocates resources in an efficient manner."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2020-10-05",
+        "statute": "§112",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 112(b) as indefinite. The phrase 'in an efficient manner' is subjective and fails to inform, with reasonable certainty, the scope of the invention."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0009": {
+    "patentNumber": "SAMPLE-0009",
+    "summary": "This application was abandoned after the examiner found that a 3GPP standards document fully anticipated the claims. Network slicing in 5G had already been publicly described in an industry specification before the application was filed.",
+    "statutory": [
+      {
+        "section": "§102",
+        "finding": "found",
+        "explanation": "If a publicly available document published before your filing date already describes your entire invention, your application lacks novelty. Here, the 3GPP standard described 5G network slicing in complete detail before this application was filed.",
+        "detail": "35 U.S.C. § 102 rejection dated 2021-11-22. Claims anticipated by 3GPP TS 23.501, which describes network slicing with dedicated resource allocation per traffic type."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "known-structure-without-differentiating-features",
+        "description": "Claim assembles standard 5G network components (core controller, slice manager, base stations) that are defined in existing industry specifications without any differentiating feature.",
+        "claimText": "1. A 5G network system comprising: a core network controller; a slice management module; and a plurality of base stations."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2021-11-22",
+        "statute": "§102",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 102 as anticipated by the 3GPP Technical Specification 23.501, which describes network slicing in 5G systems with dedicated resource allocation for different traffic types."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "autopsy-SAMPLE-0010": {
+    "patentNumber": "SAMPLE-0010",
+    "summary": "This application was abandoned after the examiner found that training machine learning models using gradient descent and validation sets was a well-known, obvious combination of standard techniques fully described in published textbooks before the filing date.",
+    "statutory": [
+      {
+        "section": "§103",
+        "finding": "found",
+        "explanation": "Using gradient descent to train a neural network and evaluating it on a validation set are textbook machine learning practices. Combining them produces no unexpected result and was an obvious approach to any practitioner in the field.",
+        "detail": "35 U.S.C. § 103 rejection dated 2022-05-10. Claims obvious over Goodfellow et al. (Deep Learning, 2016) in view of common practice. The claimed training process is a well-known combination of standard techniques."
+      }
+    ],
+    "weakClaimShapes": [
+      {
+        "claimNumber": 1,
+        "shape": "obvious-combination-of-known-elements",
+        "description": "Claim steps (collect labeled data, apply gradient descent, evaluate on validation set) are individually well-known and their combination is taught directly in standard textbooks without any novel element.",
+        "claimText": "1. A method for training a machine learning model comprising: collecting labeled training data; applying gradient descent to optimize model parameters; and evaluating accuracy on a validation set."
+      }
+    ],
+    "examinerObjections": [
+      {
+        "date": "2022-05-10",
+        "statute": "§103",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 103 as obvious over Goodfellow et al. (Deep Learning, 2016) in view of common practice in the field. The claimed training process is a well-known combination of standard techniques."
+      }
+    ],
+    "prosecutionRecordAvailable": true,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "_generic_fallback": {
+    "patentNumber": "UNKNOWN",
+    "summary": "This patent is no longer active. Without a full prosecution record, only a partial analysis is available based on the claims alone.",
+    "statutory": [],
+    "weakClaimShapes": [],
+    "examinerObjections": [],
+    "prosecutionRecordAvailable": false,
+    "generatedAt": "2024-01-01T00:00:00.000Z"
+  }
+}

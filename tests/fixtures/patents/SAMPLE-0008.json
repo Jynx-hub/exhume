@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0008",
+  "sample": true,
+  "title": "Cloud Storage System with Ambiguous Claim Language",
+  "status": "abandoned",
+  "statusDate": "2022-12-01",
+  "filingDate": "2019-02-14",
+  "grantDate": null,
+  "class": "G06F",
+  "abstract": "A cloud-based storage system that dynamically allocates storage resources across multiple servers to optimize performance and reliability.",
+  "claims": [
+    "1. A cloud storage system comprising: a plurality of servers; a resource allocator; and a user access module.",
+    "2. The system of claim 1, wherein the resource allocator dynamically allocates resources in an efficient manner.",
+    "3. The system of claim 1, wherein the user access module provides secure access to stored data."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2020-10-05",
+        "statute": "§112",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 112(b) as indefinite. The phrase 'in an efficient manner' is subjective and fails to inform, with reasonable certainty, the scope of the invention."
+      }
+    ]
+  }
+}

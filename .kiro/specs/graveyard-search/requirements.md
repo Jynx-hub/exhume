@@ -61,6 +61,7 @@ Users are solo inventors, startup founders, and small legal teams. Output is pla
 8. IF no patents match, THEN THE Graveyard SHALL show an empty-state message that suggests broadening the topic, class, or date filters.
 9. IF the date range start is after its end, THEN THE Graveyard SHALL reject the search and explain the problem.
 10. THE Graveyard SHALL NOT return patents outside software and electronics classes.
+13. WHEN the user searches by topic, THE Graveyard SHALL match patents whose indexed text contains any inflected form of a query word, so that queries such as "encryption" match patents containing "encrypting", "encrypted", or "encryption", "compression" matches "compress" and "compresses", and "networks" matches "network". This word-form conflation SHALL be implemented via a suffix-stripping stemmer applied to both indexed text and query terms at index-build time, with no external stemming library.
 11. WHEN the Index holds no records, THE Graveyard SHALL tell the user to run a data pull.
 12. THE Graveyard SHALL return a typical search within 1 second on an Index of 100,000 records on a developer laptop.
 

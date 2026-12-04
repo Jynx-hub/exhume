@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "patent-autopsy",
+  "version": "1.0.0",
+  "description": "Patent-law guidance for the Exhume project: §101 Alice two-step, §102 anticipation, §103 obviousness (KSR), §112 definiteness and enablement, weak claim shape taxonomy, and found-vs-inferred labeling rules. Research support only, not legal advice.",
+  "author": {
+    "name": "Exhume"
+  },
+  "keywords": ["patent", "uspto", "101", "102", "103", "112", "alice", "obviousness", "claim-drafting", "autopsy"],
+  "license": "MIT"
+}

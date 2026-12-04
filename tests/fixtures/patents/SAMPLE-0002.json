@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0002",
+  "sample": true,
+  "title": "Wireless Communication Protocol with Indefinite Terms",
+  "status": "abandoned",
+  "statusDate": "2021-04-22",
+  "filingDate": "2017-01-15",
+  "grantDate": null,
+  "class": "H04W",
+  "abstract": "A wireless communication system utilizing an adaptive protocol for transmitting data packets between devices with enhanced efficiency.",
+  "claims": [
+    "1. A wireless communication device comprising: a transmitter; a receiver; and a controller configured to adaptively adjust transmission parameters.",
+    "2. The device of claim 1, wherein the adaptive adjustment is performed in a substantially optimal manner.",
+    "3. The device of claim 1, wherein the controller uses a smart algorithm."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2018-09-10",
+        "statute": "§112",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 112(b) as indefinite. The terms 'substantially optimal' and 'smart algorithm' lack clear definition and antecedent basis."
+      }
+    ]
+  }
+}

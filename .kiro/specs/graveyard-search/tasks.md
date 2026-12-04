@@ -1,235 +1,181 @@
-# Implementation Plan: Graveyard Search and Autopsy
+# Tasks: Graveyard Search and Autopsy
 
-## Overview
+Tasks are ordered so the app is demoable as early as possible: fixture data first, then UI, then live data and LLM. Each task is small and independently mergeable. Requirement numbers reference `requirements.md`.
 
-Implementation in strict-mode TypeScript with Vitest and fast-check. Order: shared types and test setup, Puller, Index and search, failure library, model adapter extension, Autopsy service, API routes, UI, then final wiring. Each step builds on the previous and ends integrated. External calls (USPTO, LLM) are mocked in all tests.
+---
 
-## Tasks
+## 1. Project scaffolding
 
-- [ ] 1. Set up shared types and test tooling
-  - Create `lib/uspto/types.ts` with `DeadStatus`, `PatentClass`, `ProsecutionEvent`, `DeadPatentRecord`
-  - Add `fast-check` as a dev dependency
-  - Add a shared test helper with fast-check arbitraries for `DeadPatentRecord` and a temp-directory helper for `data/` fixtures
-  - Make the data directory root configurable (default `data/`) so tests can use temp dirs
-  - Add `.env.example` entries for `USPTO_API_KEY` and `LLM_PROVIDER`
-  - _Requirements: 8.2, 8.4, 8.7_
+- [x] **1.1** Initialise Next.js with App Router and strict-mode TypeScript. Add `eslint`, `prettier`, and `vitest` configs. Create the directory structure from `structure.md` (`app/`, `lib/uspto/`, `lib/llm/`, `lib/agent/`, `lib/library/`, `data/`, `tests/`).  
+  _Satisfies: Req 8.7 (strict TypeScript, Vitest setup)_
 
-- [ ] 2. Implement the Puller
-  - [ ] 2.1 Implement `lib/uspto/puller.ts` with `pull()`, `PullOptions`, `PullResult`
-    - Read `USPTO_API_KEY` from env, fail with a typed error naming the variable before any request; never log the key
-    - Fetch from the ODP Patent File Wrapper API through an injectable client
-    - Filter to software/electronics classes and dead statuses
-    - Upsert one file per record at `data/patents/<number>.json`
-    - Retry with exponential backoff up to a fixed limit, record failures, keep stored records
-    - Report stored, skipped, failed counts and errors
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 8.4_
+- [x] **1.2** Add `.env.example` listing every environment variable (`USPTO_API_KEY`, `LLM_PROVIDER`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`) with placeholder values and inline comments. `LLM_PROVIDER` defaults to `fixture`. Add `data/` to `.gitignore` except `data/.gitkeep`.  
+  _Satisfies: Req 8.4 (secrets in env, never committed)_
 
-  - [ ]* 2.2 Write property test for pull upsert
-    - **Property 8: Pull upsert never duplicates**
-    - **Validates: Requirements 1.7**
+---
 
-  - [ ]* 2.3 Write property test for pull filtering
-    - **Property 9: Pull keeps only software/electronics dead-status records**
-    - **Validates: Requirements 1.4**
+## 2. Fixture dataset
 
-  - [ ]* 2.4 Write property test for pull result counts
-    - **Property 10: Pull result counts are consistent**
-    - **Validates: Requirements 1.5, 1.6**
+- [x] **2.1** Write 10 dead patent JSON fixture files under `tests/fixtures/patents/` covering: lapsed (§101 rejection), abandoned (§112 rejection), expired (term, no rejection), abandoned (§102 rejection), abandoned (§103 rejection), plus five more with varied classes (G06F, H04L, H04W) and mixed prosecution histories. Patent numbers must use the format `SAMPLE-NNNN` (e.g. `SAMPLE-0001`). Every fixture record must include `"sample": true`. These are synthetic records and must never look like real patents. Check them into git.  
+  _Satisfies: design fixture dataset requirement; enables Req 2, 3, 4 without API key_
 
-  - [ ]* 2.5 Write unit tests for the Puller
-    - Missing API key message, rate-limit backoff then record, key never appears in logs, upsert overwrite example
-    - _Requirements: 1.2, 1.3, 1.6, 1.7_
+- [x] **2.2** Write a `tests/fixtures/llm-responses.json` file containing canned autopsy responses keyed by patent number (e.g. `"autopsy-SAMPLE-0001"`) for each fixture patent. These are valid `AutopsyReport` JSON objects.  
+  _Satisfies: Req 5.2 (fixture provider), Req 8.3 (provider-independent behaviour)_
 
-  - [ ] 2.6 Add the CLI entry point
-    - Create `lib/uspto/cli.ts` and an `npm run pull` script that calls `pull()` and exits non-zero on missing key
-    - _Requirements: 1.1, 1.3_
+---
 
-- [ ] 3. Implement the Index and search
-  - [ ] 3.1 Implement `lib/uspto/index.ts` build and staleness logic
-    - Walk `data/patents/*.json`, validate shape, skip malformed files and record name and reason in `lastBuildIssues`
-    - Cache the build with max mtime; implement `rebuildIfStale()`
-    - Implement `getByNumber()`
-    - _Requirements: 2.1, 2.3, 2.4, 2.5, 4.3, 8.2_
+## 3. Failure library
 
-  - [ ] 3.2 Implement `search()`
-    - Exact class, status, and date range filters with the software/electronics allowlist re-check
-    - Term-frequency relevance ranking over title, abstract, claims; ties by status date descending
-    - Topic-less search sorted by status date descending
-    - Pagination with total count; snippet derived from abstract
-    - Throw `InvalidDateRangeError` and `EmptyIndexError`
-    - _Requirements: 2.2, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.9, 3.10, 3.11_
+- [x] **3.1** Write `lib/library/failure-library.ts`: `FailureLibrary` class with `add()`, `search()`, and `getAll()` methods operating on `data/failure-library.json`. Implement deduplication by statute + class + shape. Create `data/failure-library.json` with an empty `entries` array if the file does not exist.  
+  _Satisfies: Req 6.1, 6.2, 6.3_
 
-  - [ ]* 3.3 Write property test for class and status filters
-    - **Property 1: Class and status filters are exact**
-    - **Validates: Requirements 3.2, 3.4, 3.10**
+- [x] **3.2** Write Vitest unit tests for `FailureLibrary`: add single entry, deduplication (same entry twice), dedupe with new source patent, search filtering, error when write fails (graceful). Add fast-check property test **P5**: add same entry twice, assert state equals add once (idempotence).  
+  _Satisfies: Req 6.3, 6.4, Req 8.7_
 
-  - [ ]* 3.4 Write property test for date range
-    - **Property 2: Date range filter is exact and range order is validated**
-    - **Validates: Requirements 3.3, 3.9**
+---
 
-  - [ ]* 3.5 Write property test for topic-less ordering
-    - **Property 3: Topic-less search with a filter sorts by most recent first**
-    - **Validates: Requirements 3.5**
+## 4. Model adapter
 
-  - [ ]* 3.6 Write property test for pagination
-    - **Property 4: Pagination is consistent with the total count**
-    - **Validates: Requirements 3.7**
+- [x] **4.1** Write `lib/llm/adapter.ts`: define `LLMMessage`, `LLMRequest`, `LLMResponse`, `LLMProvider` interfaces and `getProvider()` factory that reads `LLM_PROVIDER` from env and returns the right provider. Defaults to `fixture` when `LLM_PROVIDER` is unset. Throw `UnknownProviderError` if the value is unrecognised.  
+  _Satisfies: Req 5.2, Req 8.3_
 
-  - [ ]* 3.7 Write property test for staleness
-    - **Property 5: Rebuild is triggered exactly when the index is stale**
-    - **Validates: Requirements 2.4**
+- [x] **4.2** Write `lib/llm/providers/fixture.ts`: deterministic offline provider that looks up the patent number in `tests/fixtures/llm-responses.json` and returns the canned response. Falls back to a generic valid `AutopsyReport` JSON for unrecognised keys.  
+  _Satisfies: Req 5.2, Req 8.3, Req 8.5 (no GPUs/self-hosted serving)_
 
-  - [ ]* 3.8 Write property test for malformed files
-    - **Property 6: Malformed files are skipped, not fatal**
-    - **Validates: Requirements 2.5**
+- [x] **4.3** Write `lib/llm/providers/anthropic.ts`: Anthropic provider that uses the official `@anthropic-ai/sdk`. Constructs `new Anthropic()` (reads `ANTHROPIC_API_KEY`). Default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`). Does not send `temperature`, `top_p`, or `top_k`. `max_tokens` 16000, `output_config: { effort: 'high' }`. When `jsonSchema` is set on `LLMRequest`, sends `output_config.format = { type: 'json_schema', schema: <value> }`. Calls `client.beta.messages.create` with `betas: ['server-side-fallback-2026-07-01']` and `fallbacks: 'default'`. Throws `LLMProviderError` on refusal or `APIError`. Reads only `'text'` content blocks. Never logs the key.  
+  _Satisfies: Req 5.2, Req 8.3, Req 8.4_
 
-  - [ ]* 3.9 Write property test for empty index
-    - **Property 7: Empty index is reported, not silently empty results**
-    - **Validates: Requirements 3.11**
+- [x] **4.4** Write Vitest unit tests for the model adapter: fixture provider returns canned responses, unknown provider throws `UnknownProviderError`, `getProvider()` selects by `LLM_PROVIDER`, defaults to `fixture` when env var is unset.  
+  _Satisfies: Req 8.7_
 
-  - [ ]* 3.10 Write unit tests for the Index
-    - Rebuild after a new file appears, snippet derived from abstract, search over a 100,000-record fixture completes within 1 second
-    - _Requirements: 2.1, 3.6, 3.12_
+---
 
-- [ ] 4. Checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
+## 5. Local index
 
-- [ ] 5. Implement the failure library
-  - [ ] 5.1 Implement `lib/library/library.ts`
-    - `FailureLibraryEntry`, `recordFindings()`, `listEntries()`
-    - Deterministic id from statute, class, claim shape; link new patent numbers to an existing entry without duplicates
-    - Store in `data/library/entries.json`
-    - _Requirements: 6.1, 6.2, 6.3, 8.2_
+- [x] **5.1** Write Zod schemas for `PatentRecord` and `IndexEntry` in `lib/uspto/schema.ts`. Both types include an optional `sample?: boolean` field. These are the canonical types used by both the puller and the index.  
+  _Satisfies: Req 2 (data model), Req 8.7 (strict TypeScript)_
 
-  - [ ]* 5.2 Write property test for dedup and link
-    - **Property 15: Failure library dedup and link by identity**
-    - **Validates: Requirements 6.2, 6.3**
+- [x] **5.2** Write `lib/uspto/index.ts`: `GraveyardIndex` class with `build()`, `search()`, `get()`, `needsRebuild()`, and `getStats()`. When `data/patents/` is empty, `build()` falls back to loading fixture patents from `tests/fixtures/patents/` so the app is demoable with no USPTO key. Implement TF-IDF topic scoring, date range filtering, class filtering, status filtering, and pagination. `build()` skips malformed JSON files and logs filename + reason. `search()` throws `InvalidDateRangeError` when `fromDate` > `toDate`.  
+  _Satisfies: Req 2.1, 2.2, 2.3, 2.4, 2.5, Req 3.1–3.12_
 
-- [ ] 6. Extend the model adapter
-  - [ ] 6.1 Add `generateAutopsy()` to `lib/llm/adapter.ts`
-    - Define `AutopsyPrompt`, `AutopsyModelOutput`, `AutopsyOutputShapeError`
-    - Select provider via the single `LLM_PROVIDER` setting; same output shape for any provider
-    - Frame patent text as data under fixed system instructions
-    - Validate the response shape and throw `AutopsyOutputShapeError` on mismatch
-    - _Requirements: 5.2, 8.3, 8.4, 8.5, 8.6_
+- [x] **5.3** Write Vitest unit tests for `GraveyardIndex` using the fixture dataset: build index, search by topic, search by class, search by status, search by date range, invalid date range error, pagination, `get()` by patent number, missing patent returns null, empty data directory (falls back to fixtures), malformed file skipped. Add fast-check property tests: **P1** (date filters in range), **P2** (class filter matches), **P3** (no duplicate results across pages), **P4** (total equals sum across pages).  
+  _Satisfies: Req 2.2, 2.5, Req 3.2–3.12, Req 8.7_
 
-  - [ ]* 6.2 Write unit tests for the adapter
-    - Provider selection reads one env var, signature unchanged across providers, shape mismatch throws, patent text placed in the data section of the prompt
-    - _Requirements: 8.3, 8.6_
+- [x] **5.4** Write `lib/uspto/stemmer.ts`: a fresh light suffix-stripping stemmer (no external dependency) that conflates common English inflections (-ing, -ion, -ions, -ed, -es, -s, -ly, -ment, -ation, etc.) and drops a stopword list. Apply it to both indexed text and query terms in `GraveyardIndex`. Write Vitest tests covering encrypt/encrypting/encryption, compress/compression, network/networks, stopword removal, minimum-length guard, and fast-check property **P-stem** (stem(stem(w)) === stem(w)).  
+  _Satisfies: Req 3.13 (word-form matching)_
 
-- [ ] 7. Implement the Autopsy service
-  - [ ] 7.1 Implement `lib/agent/autopsy.ts`
-    - `AutopsyReport`, `AutopsyNotFoundError`, `AutopsyGenerationError`, `getOrGenerateAutopsy()`
-    - Return the stored report from `data/autopsies/<number>.json` unless `forceRegenerate`
-    - Retry the adapter once, fail closed with no file written
-    - Derive `deathCause`; force `basis: "inferred"` when prosecution data is unavailable; attach the disclaimer and the objections-not-found flag
-    - Persist the report, then call `recordFindings()`; catch library errors and set `libraryUpdateFailed`
-    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 6.1, 6.4_
+---
 
-  - [ ]* 7.2 Write property test for death cause
-    - **Property 11: Death cause is maintenance/term exactly when no statutory finding applies**
-    - **Validates: Requirements 5.7**
+## 6. Autopsy agent
 
-  - [ ]* 7.3 Write property test for inferred basis
-    - **Property 12: Missing prosecution data forces inferred basis**
-    - **Validates: Requirements 5.8**
+- [x] **6.1** Write Zod schema for `AutopsyReport` in `lib/agent/schema.ts`.  
+  _Satisfies: Req 5 (autopsy report structure validation)_
 
-  - [ ]* 7.4 Write property test for retry control flow
-    - **Property 13: Generation retries exactly once then fails closed**
-    - **Validates: Requirements 5.12**
+- [x] **6.2** Write `lib/agent/autopsy.ts`: `generateAutopsy(patent)` function that builds a prompt, calls the model adapter with `responseFormat: 'json'`, validates the response with the Zod schema, retries once on failure, throws `AutopsyGenerationError` if still failing after retry. Writes each weak claim shape to the failure library. Prompt prepends safety instruction treating patent text as data.  
+  _Satisfies: Req 5.1, 5.2, 5.3–5.11, 5.12, 5.14, Req 6.1, 6.2, Req 8.6_
 
-  - [ ]* 7.5 Write property test for stored report short-circuit
-    - **Property 14: Existing autopsy short-circuits generation**
-    - **Validates: Requirements 5.13**
+- [x] **6.3** Write Vitest unit tests for `generateAutopsy`: valid response parses correctly, schema validation failure triggers retry, two failures throw, failure library called with shapes, failure library write failure does not block autopsy result.  
+  _Satisfies: Req 5.12, Req 6.4, Req 8.7_
 
-  - [ ]* 7.6 Write property test for library failure isolation
-    - **Property 16: Library write failure does not block the report**
-    - **Validates: Requirements 6.4**
+---
 
-  - [ ]* 7.7 Write unit tests for the Autopsy service
-    - Report order puts summary before legal detail, each finding labeled, disclaimer present, claim numbers tie to claim text
-    - _Requirements: 5.3, 5.5, 5.9, 5.10, 5.11_
+## 7. Next.js UI: core layout and search page
 
-- [ ] 8. Checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
+- [x] **7.1** Create `app/layout.tsx` with the dark haunting theme: deep black background, pale grey text, global CSS variables. Ensure WCAG 2.1 AA contrast. Add site header with app name and graveyard link.  
+  _Satisfies: Req 7.1, 7.4_
 
-- [ ] 9. Implement API routes
-  - [ ] 9.1 Implement `app/api/search/route.ts`
-    - Parse query params into `SearchFilters`; map `InvalidDateRangeError` to 400, `EmptyIndexError` to an empty-state payload, other errors to 500
-    - _Requirements: 3.1, 3.8, 3.9, 3.11_
+- [x] **7.2** Create `app/graveyard/page.tsx` server component: search form (topic input, class dropdown, status dropdown, date range pickers), results list showing title, patent number, status badge, status date, class, snippet, pagination controls, empty state message, and "run a data pull" message when index is empty. Show "Sample record" badge on results with `sample: true`.  
+  _Satisfies: Req 3.1–3.12, Req 7.1, 7.4, 7.5_
 
-  - [ ] 9.2 Implement `app/api/patents/[number]/route.ts`
-    - Return the record or a 404 payload
-    - _Requirements: 4.1, 4.3_
+- [ ] **7.3** Write Vitest tests for the search page component (render with fixture index): results shown, empty state shown, invalid date range error shown.  
+  _Satisfies: Req 3.8, 3.9, 3.11, Req 8.7_
 
-  - [ ] 9.3 Implement `app/api/patents/[number]/autopsy/route.ts`
-    - POST with optional `regenerate`; map `AutopsyNotFoundError` to 404, `AutopsyGenerationError` to 502
-    - _Requirements: 5.1, 5.12, 5.13_
+- [x] **7.4** Visual design pass: one accent, certificate layout, product-focused home, sentence-case headings, neutral badges, no glows, tabular figures, formatted dates. Update design.md with visual design section.  
+  _Satisfies: Req 7.4 (visual consistency)_
 
-  - [ ]* 9.4 Write unit tests for the routes
-    - Status-code mapping for each error type using mocked Index and Autopsy modules
-    - _Requirements: 3.9, 3.11, 4.3, 5.12_
+---
 
-- [ ] 10. Implement the UI
-  - [ ] 10.1 Add dark theme tokens to `app/globals.css`
-    - WCAG 2.1 AA contrast, visible focus styles
-    - _Requirements: 7.1, 7.4_
+## 8. Next.js UI: patent detail page
 
-  - [ ] 10.2 Implement `app/graveyard/page.tsx`
-    - Search form (topic, class, status, date range), results list with title, number, status, status date, class, snippet, pagination and total
-    - Empty-state, invalid-range, and run-a-data-pull messages
-    - _Requirements: 3.1, 3.6, 3.7, 3.8, 3.9, 3.11, 7.4, 7.5_
+- [x] **8.1** Create `app/graveyard/[id]/page.tsx` server component: show title, patent number, status, status date, class, abstract, numbered claims, "Sample record" badge when `sample: true`, "Generate Autopsy" button, "View Autopsy" link if autopsy exists, 404 page with back-to-search link if patent not found.  
+  _Satisfies: Req 4.1, 4.2, 4.3_
 
-  - [ ] 10.3 Implement `app/graveyard/[number]/page.tsx`
-    - Show title, number, status, status date, class, abstract, claims; "Run Autopsy" action; not-found view with link to search
-    - _Requirements: 4.1, 4.2, 4.3_
+- [ ] **8.2** Write Vitest tests for the detail page component: renders patent, renders 404, shows "View Autopsy" link when autopsy exists, shows "Sample record" badge for sample records.  
+  _Satisfies: Req 4.1, 4.3, Req 8.7_
 
-  - [ ] 10.4 Implement `app/graveyard/[number]/autopsy/page.tsx`
-    - Progress indicator during generation, plain-English summary first, then statutory findings, weak claim shapes, examiner objections with found-in-record or inferred labels
-    - Always-visible disclaimer, regenerate action for stored reports, library-not-updated notice, error state without a partial report
-    - _Requirements: 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 6.4, 7.2, 7.3, 7.5_
+---
 
-  - [ ]* 10.5 Write component tests for the UI
-    - Empty state, not-found view, progress indicator, disclaimer on the autopsy page, keyboard operability of the search form
-    - _Requirements: 3.8, 4.3, 7.2, 7.3, 7.4_
+## 9. Autopsy API route and view page
 
-- [ ] 11. Final wiring and verification
-  - [ ] 11.1 Link the graveyard from `app/page.tsx` and confirm strict type-check and lint pass
-    - _Requirements: 8.1, 8.7_
+- [x] **9.1** Create `app/api/autopsy/[id]/route.ts`: POST handler. Loads patent from index, checks for existing autopsy, calls `generateAutopsy`, writes result to `data/autopsies/{id}.json`, returns report JSON. Returns 404 if patent not found. Returns 500 with error message if autopsy generation fails without returning partial report.  
+  _Satisfies: Req 5.1, 5.12, 5.13, 5.14_
 
-  - [ ]* 11.2 Write an end-to-end integration test with fixtures
-    - Fixture pull output, build the index, search, open a patent, generate an autopsy with a fake adapter, verify the failure library entry
-    - _Requirements: 3.1, 4.1, 5.1, 5.14, 6.1_
+- [x] **9.2** Create `app/graveyard/[id]/autopsy/page.tsx` server component: reads `data/autopsies/{id}.json`, renders disclaimer, plain-English summary, statutory analysis sections, weak claim shapes, examiner objections, legal detail, finding labels ("Found in prosecution record" / "Inferred from claims"), prosecution-unavailable notice when applicable, "Regenerate Autopsy" button.  
+  _Satisfies: Req 5.3–5.11, Req 7.2, 7.3, 7.5_
 
-- [ ] 12. Final checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
+- [ ] **9.3** Write Vitest tests for the autopsy API route: returns existing autopsy without calling model, calls model and stores report when no autopsy exists, returns 404 for unknown patent, returns 500 on model failure.  
+  _Satisfies: Req 5.12, 5.13, Req 8.7_
 
-## Notes
+- [ ] **9.4** Write Vitest tests for the autopsy view page: renders all sections from fixture autopsy, shows prosecution-unavailable notice, shows disclaimer, renders "Regenerate Autopsy" button.  
+  _Satisfies: Req 5.3–5.11, Req 7.2, Req 8.7_
 
-- Tasks marked with `*` are optional and can be skipped for faster MVP
-- Each task references specific requirements for traceability
-- Property tests use fast-check with at least 100 runs and a tag comment `// Feature: graveyard-search, Property N: ...`
-- USPTO and LLM calls are always mocked in tests
+---
 
-## Task Dependency Graph
+## 10. Integration test with fixture dataset
 
-```json
-{
-  "waves": [
-    { "id": 0, "tasks": ["1"] },
-    { "id": 1, "tasks": ["2.1", "3.1"] },
-    { "id": 2, "tasks": ["2.2", "2.3", "2.4", "2.5", "2.6", "3.2"] },
-    { "id": 3, "tasks": ["3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10"] },
-    { "id": 4, "tasks": ["4"] },
-    { "id": 5, "tasks": ["5.1", "6.1"] },
-    { "id": 6, "tasks": ["5.2", "6.2", "7.1"] },
-    { "id": 7, "tasks": ["7.2", "7.3", "7.4", "7.5", "7.6", "7.7"] },
-    { "id": 8, "tasks": ["8"] },
-    { "id": 9, "tasks": ["9.1", "9.2", "9.3", "10.1"] },
-    { "id": 10, "tasks": ["9.4", "10.2", "10.3", "10.4"] },
-    { "id": 11, "tasks": ["10.5", "11.1"] },
-    { "id": 12, "tasks": ["11.2"] },
-    { "id": 13, "tasks": ["12"] }
-  ]
-}
-```
+- [x] **10.1** Write an integration test in `tests/integration/graveyard.test.ts` that runs the full search flow using only fixtures: build index from `tests/fixtures/patents/`, search with a topic, verify results, open a patent, generate autopsy (using fixture LLM provider), verify autopsy structure, verify failure library updated.  
+  _Satisfies: all requirements end-to-end, verifies app runs without any API key_
+
+---
+
+## 11. USPTO Puller
+
+- [ ] **11.1** Write `lib/uspto/puller.ts`: `pull()` function. Reads `USPTO_API_KEY` from env (throws if missing). Fetches records from `api.uspto.gov` filtered to dead software/electronics patents. Writes each as `data/patents/{number}.json`. Implements exponential backoff retry (3 attempts). Upserts by patent number. Returns `PullResult`.  
+  _Satisfies: Req 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
+
+- [ ] **11.2** Write Vitest unit tests for the puller: mock `api.uspto.gov`, verify file writes, missing API key throws correct error, rate limit retries, upsert does not duplicate, failed records tracked in result, software/electronics filter applied.  
+  _Satisfies: Req 1.1–1.7, Req 8.7_
+
+---
+
+## 12. Puller CLI script
+
+- [ ] **12.1** Write `scripts/pull.ts`: thin CLI wrapper around `pull()`. Prints `PullResult` summary to stdout. Runnable via `npx tsx scripts/pull.ts`.  
+  _Satisfies: Req 1.5 (report stored/skipped/failed)_
+
+---
+
+## 13. Auto-rebuild on stale index
+
+- [x] **13.1** Add a `beforeRequest` check in the search API path: call `index.needsRebuild()` and if true, call `index.build()` before serving the query. Write a Vitest test verifying the rebuild is triggered when data files are newer than the last build.  
+  _Satisfies: Req 2.4_
+
+---
+
+## 14. Final checks
+
+- [ ] **14.1** Run the full Vitest suite and verify all tests pass with `LLM_PROVIDER=fixture` and no USPTO or LLM API keys set.  
+  _Satisfies: Req 8.7, app demoable without API keys_
+
+- [ ] **14.2** Run ESLint and Prettier over all source files. Fix any errors.  
+  _Satisfies: Req 8.7 (tooling)_
+
+- [ ] **14.3** Verify WCAG 2.1 AA contrast manually for the dark theme: check text on background colours with a contrast checker. Update CSS variables if any fail.  
+  _Satisfies: Req 7.4_
+
+- [ ] **14.4** Smoke test the demo path end-to-end in the browser with `LLM_PROVIDER=fixture`: visit `/graveyard`, search, open a patent, generate autopsy, view report.  
+  _Satisfies: all UI requirements, Req 7_
+
+---
+
+## Demoability checkpoints
+
+| After task | What you can demo |
+|------------|-------------------|
+| 2.1        | Fixture data exists in repo |
+| 5.2        | Index search runs in tests (loads sample fixtures when data/ is empty) |
+| 7.2        | Search page renders with fixture results, "Sample record" badges visible |
+| 8.1        | Full search → detail flow works in browser |
+| 9.2        | Full search → detail → autopsy view works in browser (all fixture, no API keys) |
+| 10.1       | End-to-end integration test passes |
+| 11.1       | Live USPTO pull works with real API key |

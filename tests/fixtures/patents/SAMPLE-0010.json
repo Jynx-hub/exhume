@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0010",
+  "sample": true,
+  "title": "Machine Learning Model Training Using Conventional Techniques",
+  "status": "abandoned",
+  "statusDate": "2023-07-28",
+  "filingDate": "2020-11-03",
+  "grantDate": null,
+  "class": "G06F",
+  "abstract": "A system for training machine learning models by collecting labeled training data, applying gradient descent optimization, and evaluating model accuracy on a validation set.",
+  "claims": [
+    "1. A method for training a machine learning model comprising: collecting labeled training data; applying gradient descent to optimize model parameters; and evaluating accuracy on a validation set.",
+    "2. The method of claim 1, wherein the gradient descent is stochastic gradient descent.",
+    "3. The method of claim 1, wherein the model is a neural network."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2022-05-10",
+        "statute": "§103",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 103 as obvious over Goodfellow et al. (Deep Learning, 2016) in view of common practice in the field. The claimed training process is a well-known combination of standard techniques."
+      }
+    ]
+  }
+}

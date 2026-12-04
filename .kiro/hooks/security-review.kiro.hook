@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Security review",
+  "description": "Reviews lib/agent and lib/llm against the security steering rules and reports findings. Triggered manually.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review all files under lib/agent/ and lib/llm/ against the rules in .kiro/steering/security.md. Check each of the following and report findings with file name and line number:\n1. Patent text sent to the model — is it wrapped in <patent-data>...</patent-data> delimiters with the instruction that it is data only?\n2. API keys — are any keys read from anywhere other than environment variables? Are any keys present in a log call, even partially?\n3. Model output — is every LLM response validated with a Zod schema before use? Is there any code path that accesses a raw response field without schema validation?\n4. Prompt construction — does any prompt allow external data to alter its structure outside a delimited block?\n5. Logging — are any full prompts logged?\nFor each finding state: file, line, rule violated, and a one-line fix. If no violations are found, say so."
+  }
+}

@@ -12,11 +12,16 @@ next-env.d.ts
 .env.*
 !.env.example
 
-# local data (keep the folder via .gitkeep)
+# local data (keep the folders via .gitkeep files)
 data/*
 !data/.gitkeep
+!data/autopsies
+data/autopsies/*
+!data/autopsies/.gitkeep
 
 # misc
 .DS_Store
 npm-debug.log*
 coverage
+.vercel
+.playwright-mcp

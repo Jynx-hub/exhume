@@ -1,0 +1,17 @@
+{
+  "patentNumber": "SAMPLE-0003",
+  "sample": true,
+  "title": "Method for Encrypting Data Using Standard Cryptographic Techniques",
+  "status": "expired",
+  "statusDate": "2024-05-30",
+  "filingDate": "2004-05-30",
+  "grantDate": "2006-12-18",
+  "class": "G06F",
+  "abstract": "A method for encrypting sensitive data in a computer system using well-known cryptographic algorithms and storing the encrypted data for later retrieval.",
+  "claims": [
+    "1. A method for encrypting data comprising: receiving plaintext data; applying a cryptographic algorithm to generate ciphertext; and storing the ciphertext in memory.",
+    "2. The method of claim 1, wherein the cryptographic algorithm is AES-256.",
+    "3. The method of claim 1, further comprising decrypting the ciphertext upon authorized request."
+  ],
+  "prosecutionHistory": null
+}
