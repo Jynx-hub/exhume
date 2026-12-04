@@ -1,0 +1,17 @@
+{
+  "patentNumber": "SAMPLE-0007",
+  "sample": true,
+  "title": "Signal Processing Method for Audio Enhancement",
+  "status": "expired",
+  "statusDate": "2025-01-12",
+  "filingDate": "2005-01-12",
+  "grantDate": "2008-06-20",
+  "class": "H04L",
+  "abstract": "A signal processing method for enhancing audio quality in digital communication systems by applying a noise-reduction filter and amplifying specific frequency bands.",
+  "claims": [
+    "1. A method for audio enhancement comprising: receiving an audio signal; applying a noise-reduction filter; and amplifying selected frequency bands.",
+    "2. The method of claim 1, wherein the noise-reduction filter is a Wiener filter.",
+    "3. The method of claim 1, wherein the frequency bands are selected based on user preference."
+  ],
+  "prosecutionHistory": null
+}

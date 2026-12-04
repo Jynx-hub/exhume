@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0005",
+  "sample": true,
+  "title": "Obvious Combination of Known Networking Elements",
+  "status": "abandoned",
+  "statusDate": "2023-02-18",
+  "filingDate": "2019-08-05",
+  "grantDate": null,
+  "class": "H04L",
+  "abstract": "A network router that combines standard packet forwarding with a cache for frequently accessed routing tables, improving lookup speed.",
+  "claims": [
+    "1. A network router comprising: a packet forwarding engine; a routing table; and a cache for storing frequently used routing entries.",
+    "2. The router of claim 1, wherein the cache is a least-recently-used (LRU) cache.",
+    "3. The router of claim 1, wherein packet forwarding is performed using the cached entries when available."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2021-01-20",
+        "statute": "§103",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 103 as obvious over Johnson (US 7,500,000) in view of Lee (US 7,600,000). Johnson discloses packet forwarding with routing tables, and Lee teaches using LRU caches to speed up data lookups. The combination would have been obvious to one skilled in the art."
+      }
+    ]
+  }
+}

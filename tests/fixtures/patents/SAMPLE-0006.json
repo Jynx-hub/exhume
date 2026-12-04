@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0006",
+  "sample": true,
+  "title": "Mobile Application for Generic E-Commerce Transactions",
+  "status": "lapsed",
+  "statusDate": "2023-09-10",
+  "filingDate": "2015-04-12",
+  "grantDate": "2017-10-05",
+  "class": "G06F",
+  "abstract": "A mobile application enabling users to browse product catalogs, add items to a shopping cart, and complete purchases using a standard payment gateway.",
+  "claims": [
+    "1. A mobile application for e-commerce comprising: a user interface for browsing products; a shopping cart module; and a payment processing interface.",
+    "2. The application of claim 1, wherein the payment processing interface communicates with a third-party payment gateway.",
+    "3. The application of claim 1, wherein the user interface displays product images and prices."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2016-08-30",
+        "statute": "§101",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 101 as directed to the abstract idea of conducting commercial transactions, with no more than conventional mobile app components."
+      }
+    ]
+  }
+}

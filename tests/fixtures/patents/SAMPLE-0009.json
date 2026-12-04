@@ -1,0 +1,25 @@
+{
+  "patentNumber": "SAMPLE-0009",
+  "sample": true,
+  "title": "5G Network Slicing Already Disclosed in Prior Publication",
+  "status": "abandoned",
+  "statusDate": "2024-03-15",
+  "filingDate": "2020-06-18",
+  "grantDate": null,
+  "class": "H04W",
+  "abstract": "A 5G wireless network architecture that creates virtual network slices to allocate dedicated resources for different types of traffic, such as low-latency and high-bandwidth services.",
+  "claims": [
+    "1. A 5G network system comprising: a core network controller; a slice management module; and a plurality of base stations.",
+    "2. The system of claim 1, wherein the slice management module creates virtual network slices with dedicated resources.",
+    "3. The system of claim 1, wherein each slice is configured for a specific traffic type."
+  ],
+  "prosecutionHistory": {
+    "rejections": [
+      {
+        "office_action_date": "2021-11-22",
+        "statute": "§102",
+        "text": "Claims 1-3 are rejected under 35 U.S.C. § 102 as anticipated by the 3GPP Technical Specification 23.501, which describes network slicing in 5G systems with dedicated resource allocation for different traffic types."
+      }
+    ]
+  }
+}
