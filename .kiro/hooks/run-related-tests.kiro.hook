@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run related tests",
+  "description": "Runs Vitest on only the tests related to a changed lib file and fixes failures caused by the edit.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["lib/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in lib/ was just saved. Run `LLM_PROVIDER=fixture npx vitest related <file> --run` on only that file. Report each failing test with its name and the error. Fix only test failures that were directly caused by the edit — do not change unrelated tests or source files. If no tests are related to the file, say so in one line and stop."
+  }
+}

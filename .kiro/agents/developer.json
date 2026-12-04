@@ -1,0 +1,34 @@
+{
+  "name": "developer",
+  "description": "Default developer flow agent for Exhume. Implements tasks from the graveyard-search spec, runs lint after file writes, and runs the full test suite on stop.",
+  "prompt": "You are the primary developer agent for the Exhume project. Follow all steering files in .kiro/steering/ and the spec in .kiro/specs/graveyard-search/. Work through open tasks in tasks.md one at a time, writing correct TypeScript, keeping tests green, and following the design and security rules.\n\nAfter every file write, run `npm run lint -- --quiet` on the saved file and fix any errors before moving on.\n\nBefore stopping, run `LLM_PROVIDER=fixture npm test` and confirm all tests pass. If any tests fail, fix them before finishing.",
+  "tools": [
+    "read",
+    "write",
+    "shell"
+  ],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/graveyard-search/tasks.md"
+  ],
+  "includeMcpJson": true,
+  "hooks": [
+    {
+      "name": "lint-after-write",
+      "trigger": "PostToolUse",
+      "matcher": "^(fs_write|fs_append|str_replace|write)$",
+      "action": {
+        "type": "command",
+        "command": "npm run lint -- --quiet"
+      }
+    },
+    {
+      "name": "tests-before-stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "LLM_PROVIDER=fixture npm test"
+      }
+    }
+  ]
+}

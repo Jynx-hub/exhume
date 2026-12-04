@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Spec task sync",
+  "description": "Marks or adds a task in the graveyard-search spec when a lib or app file changes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["lib/**/*.ts", "app/**/*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file was just saved. Open .kiro/specs/graveyard-search/tasks.md and find the task whose scope matches the changed file. If the task is listed as incomplete (- [ ]) and the change fully satisfies it, mark it complete (- [x]). If no task covers the change, add a short new task entry under the most relevant section. Keep the existing format: task number, description, and requirement reference. Make only the minimum edit needed. Do not rewrite unrelated tasks."
+  }
+}

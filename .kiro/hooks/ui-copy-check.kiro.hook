@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "UI copy check",
+  "description": "Checks user-visible strings in app components against the design steering rules and fixes violations.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["app/**/*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in app/ was just saved. Check every user-visible string in that file against .kiro/steering/design.md. Look for these four violations and fix any you find in that file only:\n1. Em dashes (—) in UI copy — replace with a comma, colon, or rephrased wording.\n2. Title-case button labels — change to sentence case.\n3. Invented numbers or patent data not read from a data source — remove or replace with real data.\n4. Any autopsy report section missing the disclaimer 'This report is research support, not legal advice.'\nAlso check: any patent with sample: true must show a 'Sample record' badge. Report what you fixed. Do not touch other files."
+  }
+}
